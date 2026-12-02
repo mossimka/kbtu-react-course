@@ -1,0 +1,44 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.hero {
+  background: linear-gradient(135deg, #1f1b3a 0%, #37306b 100%);
+  color: #ffffff;
+  padding: 48px 32px;
+  border-radius: 16px;
+}
+
+.heroTitle {
+  color: #ffffff !important;
+  margin-bottom: 12px !important;
+}
+
+.heroSubtitle {
+  color: #d9dcf5 !important;
+  font-size: 16px;
+  max-width: 640px;
+  margin-bottom: 24px !important;
+}
+
+.featureCard {
+  height: 100%;
+}
+
+.featureIcon {
+  font-size: 26px;
+  color: #4f46e5;
+  margin-bottom: 12px;
+}
+
+.featureTitle {
+  margin-top: 0 !important;
+  margin-bottom: 8px !important;
+}
+
+.featureText {
+  margin-bottom: 0 !important;
+  color: #464b60;
+}

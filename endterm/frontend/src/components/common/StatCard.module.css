@@ -1,0 +1,9 @@
+.clickableCard {
+  cursor: pointer;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #5b6075;
+}

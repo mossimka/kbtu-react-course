@@ -1,0 +1,50 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.title {
+  margin-bottom: 4px !important;
+}
+
+.subtitle {
+  margin-bottom: 0 !important;
+  color: #5b6075;
+}
+
+.habitatCard {
+  height: 100%;
+}
+
+.description {
+  color: #464b60;
+}
+
+.metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.statRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.residentsTitle {
+  display: block;
+  margin-bottom: 6px;
+}

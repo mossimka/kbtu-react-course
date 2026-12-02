@@ -1,0 +1,23 @@
+.container {
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  margin-bottom: 4px !important;
+}
+
+.subtitle {
+  color: #5b6075;
+  margin-bottom: 20px !important;
+}
+
+.alert {
+  margin-bottom: 16px;
+}
+
+.footer {
+  margin-top: 16px;
+  text-align: center;
+  color: #5b6075;
+}

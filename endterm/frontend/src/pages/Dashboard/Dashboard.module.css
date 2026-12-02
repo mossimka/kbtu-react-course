@@ -1,0 +1,58 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.title {
+  margin-bottom: 4px !important;
+}
+
+.subtitle {
+  margin-bottom: 0 !important;
+  color: #5b6075;
+}
+
+.dangerHighlight {
+  border-left: 4px solid #ef4444;
+}
+
+.dangerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dangerTitle {
+  margin: 4px 0 !important;
+}
+
+.clickableRow {
+  cursor: pointer;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  border-radius: 8px;
+  transition: background-color 0.15s ease;
+}
+
+.clickableRow:hover {
+  background-color: #f4f5fc;
+}
+
+.breakdownItem {
+  width: 100%;
+}
+
+.breakdownHeader {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.breakdownLabel {
+  color: #181a2a;
+}

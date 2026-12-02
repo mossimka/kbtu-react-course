@@ -1,0 +1,71 @@
+.layout {
+  min-height: 100vh;
+}
+
+.header {
+  background: #1f1b3a;
+  padding: 0 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.headerInner {
+  max-width: 1200px;
+  margin: 0 auto;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.menu {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border-bottom: none;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.userLink {
+  color: #e6e8ff;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.guestFavLink {
+  color: #e6e8ff;
+  font-size: 16px;
+  padding: 4px;
+}
+
+.content {
+  padding: 24px 20px 40px;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.footer {
+  text-align: center;
+  color: #5b6075;
+  background: transparent;
+}

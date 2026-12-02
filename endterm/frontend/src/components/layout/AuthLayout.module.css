@@ -1,0 +1,35 @@
+.layout {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #1f1b3a 0%, #2d2658 45%, #f5f6fb 45%);
+}
+
+.content {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.topBar {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.brand {
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.card {
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 12px 32px rgba(24, 26, 42, 0.14);
+}
