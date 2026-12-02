@@ -15,14 +15,14 @@ import {
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { EmptyState } from '../../components/common/EmptyState.tsx';
-import { ErrorState } from '../../components/common/ErrorState.tsx';
 import { HabitatForm } from '../../components/common/HabitatForm.tsx';
 import { LoadingState } from '../../components/common/LoadingState.tsx';
-import { OfflineRedirect } from '../../components/common/OfflineRedirect.tsx';
+import { QueryErrorState } from '../../components/common/QueryErrorState.tsx';
 import { useAdoption } from '../../hooks/useAdoption.ts';
 import { useHabitatMutations, useHabitats } from '../../hooks/useHabitats.ts';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus.ts';
 import type { Habitat, HabitatFormValues } from '../../types/habitat.ts';
+import { withErrorState } from '../../utils/errors.ts';
 import styles from './Habitats.module.css';
 
 export default function HabitatsPage() {
@@ -49,36 +49,25 @@ export default function HabitatsPage() {
   };
 
   const handleSubmit = async (values: HabitatFormValues) => {
-    setFormError(null);
-    try {
-      if (editingHabitat) {
-        await updateMutation.mutateAsync({ id: editingHabitat.id, values });
-      } else {
-        await createMutation.mutateAsync(values);
-      }
+    const saved = await withErrorState(setFormError, 'Unable to save habitat', () =>
+      editingHabitat
+        ? updateMutation.mutateAsync({ id: editingHabitat.id, values })
+        : createMutation.mutateAsync(values),
+    );
+    if (saved) {
       setFormOpen(false);
-    } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'Unable to save habitat');
     }
   };
 
-  const handleDeleteHabitat = async (id: string) => {
-    setActionError(null);
-    try {
-      await deleteMutation.mutateAsync(id);
-    } catch (error) {
-      setActionError(error instanceof Error ? error.message : 'Unable to delete habitat');
-    }
-  };
+  const handleDeleteHabitat = (id: string) =>
+    withErrorState(setActionError, 'Unable to delete habitat', () =>
+      deleteMutation.mutateAsync(id),
+    );
 
-  const handleRelease = async (adoptionId: string) => {
-    setActionError(null);
-    try {
-      await releaseMutation.mutateAsync(adoptionId);
-    } catch (error) {
-      setActionError(error instanceof Error ? error.message : 'Unable to release creature');
-    }
-  };
+  const handleRelease = (adoptionId: string) =>
+    withErrorState(setActionError, 'Unable to release creature', () =>
+      releaseMutation.mutateAsync(adoptionId),
+    );
 
   if (habitatsQuery.isLoading) {
     return <LoadingState message="Loading your habitats..." />;
@@ -86,17 +75,12 @@ export default function HabitatsPage() {
 
   if (habitatsQuery.isError) {
     return (
-      <>
-        <OfflineRedirect failed={!habitatsQuery.data} />
-        <ErrorState
-          message={
-            habitatsQuery.error instanceof Error
-              ? habitatsQuery.error.message
-              : 'Unable to load habitats'
-          }
-          onRetry={() => void habitatsQuery.refetch()}
-        />
-      </>
+      <QueryErrorState
+        error={habitatsQuery.error}
+        fallback="Unable to load habitats"
+        failed={!habitatsQuery.data}
+        onRetry={() => void habitatsQuery.refetch()}
+      />
     );
   }
 

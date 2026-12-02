@@ -8,9 +8,8 @@ import {
 import { Card, Col, List, Progress, Row, Tag, Typography } from 'antd';
 import { useNavigate } from 'react-router';
 import { EmptyState } from '../../components/common/EmptyState.tsx';
-import { ErrorState } from '../../components/common/ErrorState.tsx';
 import { LoadingState } from '../../components/common/LoadingState.tsx';
-import { OfflineRedirect } from '../../components/common/OfflineRedirect.tsx';
+import { QueryErrorState } from '../../components/common/QueryErrorState.tsx';
 import { StatCard } from '../../components/common/StatCard.tsx';
 import { useDashboard } from '../../hooks/useDashboard.ts';
 import styles from './Dashboard.module.css';
@@ -25,17 +24,12 @@ export default function DashboardPage() {
 
   if (dashboardQuery.isError) {
     return (
-      <>
-        <OfflineRedirect failed={!dashboardQuery.data} />
-        <ErrorState
-          message={
-            dashboardQuery.error instanceof Error
-              ? dashboardQuery.error.message
-              : 'Unable to load dashboard'
-          }
-          onRetry={() => void dashboardQuery.refetch()}
-        />
-      </>
+      <QueryErrorState
+        error={dashboardQuery.error}
+        fallback="Unable to load dashboard"
+        failed={!dashboardQuery.data}
+        onRetry={() => void dashboardQuery.refetch()}
+      />
     );
   }
 
@@ -46,6 +40,26 @@ export default function DashboardPage() {
 
   const { stats, breakdowns } = dashboard;
   const totalAdoptions = Math.max(1, stats.totalAdoptedCreatures);
+  const breakdownSections = [
+    {
+      title: 'Adoptions by Diet',
+      emptyDescription: 'Adopt creatures to see your diet breakdown.',
+      items: breakdowns.byDiet.map((item) => ({
+        label: item.diet,
+        count: item.count,
+        to: `/creatures?diet=${encodeURIComponent(item.diet)}`,
+      })),
+    },
+    {
+      title: 'Adoptions by Planet',
+      emptyDescription: 'Adopt creatures to see your origin planet breakdown.',
+      items: breakdowns.byPlanet.map((item) => ({
+        label: item.planet,
+        count: item.count,
+        to: `/creatures?planet=${encodeURIComponent(item.planet)}`,
+      })),
+    },
+  ];
 
   return (
     <div className={styles.page}>
@@ -133,71 +147,37 @@ export default function DashboardPage() {
       ) : null}
 
       <Row gutter={[16, 16]}>
-        <Col xs={24} lg={12}>
-          <Card title="Adoptions by Diet">
-            {breakdowns.byDiet.length === 0 ? (
-              <EmptyState
-                description="Adopt creatures to see your diet breakdown."
-                actionLabel="Browse Creatures"
-                onAction={() => navigate('/creatures')}
-              />
-            ) : (
-              <List
-                dataSource={breakdowns.byDiet}
-                renderItem={(item) => (
-                  <List.Item
-                    className={styles.clickableRow}
-                    onClick={() => navigate(`/creatures?diet=${encodeURIComponent(item.diet)}`)}
-                  >
-                    <div className={styles.breakdownItem}>
-                      <div className={styles.breakdownHeader}>
-                        <span className={styles.breakdownLabel}>{item.diet}</span>
-                        <span>{item.count}</span>
+        {breakdownSections.map((section) => (
+          <Col key={section.title} xs={24} lg={12}>
+            <Card title={section.title}>
+              {section.items.length === 0 ? (
+                <EmptyState
+                  description={section.emptyDescription}
+                  actionLabel="Browse Creatures"
+                  onAction={() => navigate('/creatures')}
+                />
+              ) : (
+                <List
+                  dataSource={section.items}
+                  renderItem={(item) => (
+                    <List.Item className={styles.clickableRow} onClick={() => navigate(item.to)}>
+                      <div className={styles.breakdownItem}>
+                        <div className={styles.breakdownHeader}>
+                          <span className={styles.breakdownLabel}>{item.label}</span>
+                          <span>{item.count}</span>
+                        </div>
+                        <Progress
+                          percent={Math.round((item.count / totalAdoptions) * 100)}
+                          showInfo={false}
+                        />
                       </div>
-                      <Progress
-                        percent={Math.round((item.count / totalAdoptions) * 100)}
-                        showInfo={false}
-                      />
-                    </div>
-                  </List.Item>
-                )}
-              />
-            )}
-          </Card>
-        </Col>
-
-        <Col xs={24} lg={12}>
-          <Card title="Adoptions by Planet">
-            {breakdowns.byPlanet.length === 0 ? (
-              <EmptyState
-                description="Adopt creatures to see your origin planet breakdown."
-                actionLabel="Browse Creatures"
-                onAction={() => navigate('/creatures')}
-              />
-            ) : (
-              <List
-                dataSource={breakdowns.byPlanet}
-                renderItem={(item) => (
-                  <List.Item
-                    className={styles.clickableRow}
-                    onClick={() => navigate(`/creatures?planet=${encodeURIComponent(item.planet)}`)}
-                  >
-                    <div className={styles.breakdownItem}>
-                      <div className={styles.breakdownHeader}>
-                        <span className={styles.breakdownLabel}>{item.planet}</span>
-                        <span>{item.count}</span>
-                      </div>
-                      <Progress
-                        percent={Math.round((item.count / totalAdoptions) * 100)}
-                        showInfo={false}
-                      />
-                    </div>
-                  </List.Item>
-                )}
-              />
-            )}
-          </Card>
-        </Col>
+                    </List.Item>
+                  )}
+                />
+              )}
+            </Card>
+          </Col>
+        ))}
       </Row>
     </div>
   );

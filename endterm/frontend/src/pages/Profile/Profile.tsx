@@ -15,15 +15,15 @@ import {
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { AdoptModal } from '../../components/common/AdoptModal.tsx';
-import { ErrorState } from '../../components/common/ErrorState.tsx';
 import { LoadingState } from '../../components/common/LoadingState.tsx';
-import { OfflineRedirect } from '../../components/common/OfflineRedirect.tsx';
+import { QueryErrorState } from '../../components/common/QueryErrorState.tsx';
 import { useAdoption } from '../../hooks/useAdoption.ts';
 import { useAdoptions } from '../../hooks/useAdoptions.ts';
 import { useFavorites } from '../../hooks/useFavorites.ts';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus.ts';
 import { useAppSelector } from '../../store/hooks.ts';
 import type { Creature } from '../../types/creature.ts';
+import { withErrorState } from '../../utils/errors.ts';
 import styles from './Profile.module.css';
 
 export default function ProfilePage() {
@@ -32,7 +32,8 @@ export default function ProfilePage() {
   const {
     favorites,
     isLoading: favLoading,
-    isError: favError,
+    isError: favoritesFailed,
+    error: favoritesError,
     toggleFavorite,
     refetch,
   } = useFavorites();
@@ -42,23 +43,13 @@ export default function ProfilePage() {
   const [adoptTarget, setAdoptTarget] = useState<Creature | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const handleUnfavorite = async (creature: Creature) => {
-    setActionError(null);
-    try {
-      await toggleFavorite(creature);
-    } catch (error) {
-      setActionError(error instanceof Error ? error.message : 'Unable to remove favorite');
-    }
-  };
+  const handleUnfavorite = (creature: Creature) =>
+    withErrorState(setActionError, 'Unable to remove favorite', () => toggleFavorite(creature));
 
-  const handleRelease = async (adoptionId: string) => {
-    setActionError(null);
-    try {
-      await releaseMutation.mutateAsync(adoptionId);
-    } catch (error) {
-      setActionError(error instanceof Error ? error.message : 'Unable to release creature');
-    }
-  };
+  const handleRelease = (adoptionId: string) =>
+    withErrorState(setActionError, 'Unable to release creature', () =>
+      releaseMutation.mutateAsync(adoptionId),
+    );
 
   return (
     <div className={styles.page}>
@@ -96,14 +87,12 @@ export default function ProfilePage() {
           >
             {favLoading ? (
               <LoadingState message="Loading favorites..." />
-            ) : favError ? (
-              <>
-                <OfflineRedirect failed />
-                <ErrorState
-                  message="Unable to load saved favorites."
-                  onRetry={() => void refetch()}
-                />
-              </>
+            ) : favoritesFailed ? (
+              <QueryErrorState
+                error={favoritesError}
+                fallback="Unable to load saved favorites."
+                onRetry={() => void refetch()}
+              />
             ) : (
               <List
                 locale={{ emptyText: 'No favorite creatures saved yet.' }}
@@ -156,13 +145,12 @@ export default function ProfilePage() {
             {adoptionsQuery.isLoading ? (
               <LoadingState message="Loading adoptions..." />
             ) : adoptionsQuery.isError ? (
-              <>
-                <OfflineRedirect failed />
-                <ErrorState
-                  message="Unable to load adoptions."
-                  onRetry={() => void adoptionsQuery.refetch()}
-                />
-              </>
+              <QueryErrorState
+                error={adoptionsQuery.error}
+                fallback="Unable to load adoptions."
+                failed={!adoptionsQuery.data}
+                onRetry={() => void adoptionsQuery.refetch()}
+              />
             ) : (
               <List
                 locale={{ emptyText: 'You have not adopted any creatures yet.' }}

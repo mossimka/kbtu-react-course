@@ -1,6 +1,6 @@
 import type { PaginatedResponse } from '../types/api.ts';
 import type { Creature, CreatureFacets, CreatureFilterParams } from '../types/creature.ts';
-import { apiRequest } from './apiClient.ts';
+import { apiData, apiRequest } from './apiClient.ts';
 
 /** Fetches paginated, server-filtered, and sorted creatures. */
 export function fetchCreatures(
@@ -27,9 +27,8 @@ export function fetchCreatures(
 }
 
 /** Fetches a single creature's full details by ID. */
-export async function fetchCreatureById(id: string, signal?: AbortSignal): Promise<Creature> {
-  const response = await apiRequest<{ data: Creature }>(`/api/creatures/${id}`, { signal });
-  return response.data;
+export function fetchCreatureById(id: string, signal?: AbortSignal): Promise<Creature> {
+  return apiData<Creature>(`/api/creatures/${id}`, { signal });
 }
 
 /** Fetches distinct filter options for the creatures catalog. */

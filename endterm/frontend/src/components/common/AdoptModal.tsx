@@ -6,6 +6,7 @@ import { useHabitats } from '../../hooks/useHabitats.ts';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus.ts';
 import { useAppSelector } from '../../store/hooks.ts';
 import type { Creature } from '../../types/creature.ts';
+import { getErrorMessage } from '../../utils/errors.ts';
 import { LoadingState } from './LoadingState.tsx';
 
 interface AdoptModalProps {
@@ -110,11 +111,7 @@ export function AdoptModal({ creature, open, onClose, onAdopted }: AdoptModalPro
           <Alert
             type="error"
             showIcon
-            message={
-              habitatsQuery.error instanceof Error
-                ? habitatsQuery.error.message
-                : 'Unable to load your habitats'
-            }
+            message={getErrorMessage(habitatsQuery.error, 'Unable to load your habitats')}
           />
           <Button block onClick={() => void habitatsQuery.refetch()}>
             Retry
@@ -162,11 +159,7 @@ export function AdoptModal({ creature, open, onClose, onAdopted }: AdoptModalPro
             <Alert
               type="error"
               showIcon
-              message={
-                previewQuery.error instanceof Error
-                  ? previewQuery.error.message
-                  : 'Unable to check compatibility'
-              }
+              message={getErrorMessage(previewQuery.error, 'Unable to check compatibility')}
             />
           ) : null}
 
@@ -174,11 +167,7 @@ export function AdoptModal({ creature, open, onClose, onAdopted }: AdoptModalPro
             <Alert
               type="error"
               showIcon
-              message={
-                adoptMutation.error instanceof Error
-                  ? adoptMutation.error.message
-                  : 'Adoption failed'
-              }
+              message={getErrorMessage(adoptMutation.error, 'Adoption failed')}
             />
           ) : null}
 

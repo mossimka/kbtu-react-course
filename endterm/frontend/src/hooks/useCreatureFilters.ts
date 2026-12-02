@@ -28,6 +28,29 @@ function parseCsvList<T extends string>(raw: string | null): T[] | undefined {
   return items.length > 0 ? items : undefined;
 }
 
+const FILTER_DEFAULTS: Partial<CreatureFilterParams> = {
+  dangerMin: 1,
+  dangerMax: 10,
+  sortBy: 'name',
+  order: 'asc',
+  pageSize: 12,
+  page: 1,
+};
+
+function setOrDeleteParam(
+  params: URLSearchParams,
+  key: string,
+  value: string | number | string[] | undefined,
+) {
+  if (value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) {
+    params.delete(key);
+  } else if (Array.isArray(value)) {
+    params.set(key, value.join(','));
+  } else {
+    params.set(key, String(value));
+  }
+}
+
 function parseOptionalNumber(raw: string | null, min: number, max: number): number | undefined {
   if (!raw) {
     return undefined;
@@ -82,48 +105,22 @@ export function useCreatureFilters() {
         (prev) => {
           const next = new URLSearchParams(prev);
 
-          const assign = (key: string, value: string | number | string[] | undefined) => {
-            if (
-              value === undefined ||
-              value === '' ||
-              (Array.isArray(value) && value.length === 0)
-            ) {
-              next.delete(key);
-            } else if (Array.isArray(value)) {
-              next.set(key, value.join(','));
-            } else {
-              next.set(key, String(value));
+          for (const [key, rawValue] of Object.entries(patch) as Array<
+            [keyof CreatureFilterParams, CreatureFilterParams[keyof CreatureFilterParams]]
+          >) {
+            if (key === 'page') {
+              continue;
             }
-          };
-
-          if ('q' in patch) assign('q', patch.q?.trim() || undefined);
-          if ('planet' in patch) assign('planet', patch.planet);
-          if ('diet' in patch) assign('diet', patch.diet);
-          if ('temperament' in patch) assign('temperament', patch.temperament);
-          if ('size' in patch) assign('size', patch.size);
-          if ('preferredEnvironment' in patch) {
-            assign('preferredEnvironment', patch.preferredEnvironment);
-          }
-          if ('dangerMin' in patch) {
-            assign('dangerMin', patch.dangerMin === 1 ? undefined : patch.dangerMin);
-          }
-          if ('dangerMax' in patch) {
-            assign('dangerMax', patch.dangerMax === 10 ? undefined : patch.dangerMax);
-          }
-          if ('sortBy' in patch) {
-            assign('sortBy', patch.sortBy === 'name' ? undefined : patch.sortBy);
-          }
-          if ('order' in patch) {
-            assign('order', patch.order === 'asc' ? undefined : patch.order);
-          }
-          if ('pageSize' in patch) {
-            assign('pageSize', patch.pageSize === 12 ? undefined : patch.pageSize);
+            const normalized =
+              key === 'q' && typeof rawValue === 'string' ? rawValue.trim() : rawValue;
+            const value = normalized === FILTER_DEFAULTS[key] ? undefined : normalized;
+            setOrDeleteParam(next, key, value);
           }
 
           if (options?.resetPage !== false && !('page' in patch)) {
             next.delete('page');
           } else if ('page' in patch) {
-            assign('page', patch.page === 1 ? undefined : patch.page);
+            setOrDeleteParam(next, 'page', patch.page === 1 ? undefined : patch.page);
           }
 
           return next;

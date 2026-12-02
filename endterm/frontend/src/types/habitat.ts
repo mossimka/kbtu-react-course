@@ -1,4 +1,4 @@
-import type { CreatureSize, Diet, Environment, Temperament } from './creature.ts';
+import type { CreatureSize, CreatureSummary, Environment } from './creature.ts';
 
 export interface HabitatResident {
   adoptionId: string;
@@ -6,16 +6,7 @@ export interface HabitatResident {
   happiness: number;
   dailyFeedCost: number;
   adoptedAt: string;
-  creature: {
-    id: string;
-    name: string;
-    icon: string;
-    planet: string;
-    diet: Diet;
-    temperament: Temperament;
-    size: CreatureSize;
-    dangerLevel: number;
-  };
+  creature: CreatureSummary;
 }
 
 export interface Habitat {

@@ -1,7 +1,8 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice, isAnyOf } from '@reduxjs/toolkit';
 import { ApiClientError } from '../services/apiClient.ts';
 import * as authService from '../services/authService.ts';
 import type { LoginCredentials, SignupCredentials, User } from '../types/auth.ts';
+import { getErrorMessage } from '../utils/errors.ts';
 
 export interface AuthState {
   user: User | null;
@@ -15,13 +16,6 @@ const initialState: AuthState = {
   status: 'loading',
   error: null,
 };
-
-function getErrorMessage(error: unknown, fallback: string): string {
-  if (error instanceof ApiClientError || error instanceof Error) {
-    return error.message;
-  }
-  return fallback;
-}
 
 export const loginUser = createAsyncThunk(
   'auth/loginUser',
@@ -77,32 +71,6 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(loginUser.pending, (state) => {
-        state.status = 'loading';
-        state.error = null;
-      })
-      .addCase(loginUser.fulfilled, (state, action) => {
-        state.status = 'authenticated';
-        state.user = action.payload.user;
-        state.error = null;
-      })
-      .addCase(loginUser.rejected, (state, action) => {
-        state.status = 'unauthenticated';
-        state.error = (action.payload as string | undefined) ?? 'Login failed';
-      })
-      .addCase(signupUser.pending, (state) => {
-        state.status = 'loading';
-        state.error = null;
-      })
-      .addCase(signupUser.fulfilled, (state, action) => {
-        state.status = 'authenticated';
-        state.user = action.payload.user;
-        state.error = null;
-      })
-      .addCase(signupUser.rejected, (state, action) => {
-        state.status = 'unauthenticated';
-        state.error = (action.payload as string | undefined) ?? 'Signup failed';
-      })
       .addCase(restoreSession.pending, (state) => {
         state.status = 'loading';
         state.error = null;
@@ -125,6 +93,19 @@ const authSlice = createSlice({
         state.user = null;
         state.status = 'unauthenticated';
         state.error = null;
+      })
+      .addMatcher(isAnyOf(loginUser.pending, signupUser.pending), (state) => {
+        state.status = 'loading';
+        state.error = null;
+      })
+      .addMatcher(isAnyOf(loginUser.fulfilled, signupUser.fulfilled), (state, action) => {
+        state.status = 'authenticated';
+        state.user = action.payload.user;
+        state.error = null;
+      })
+      .addMatcher(isAnyOf(loginUser.rejected, signupUser.rejected), (state, action) => {
+        state.status = 'unauthenticated';
+        state.error = (action.payload as string | undefined) ?? 'Authentication failed';
       });
   },
 });

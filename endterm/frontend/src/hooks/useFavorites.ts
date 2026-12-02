@@ -19,24 +19,20 @@ export function useFavorites() {
     enabled: isAuthenticated,
   });
 
+  const invalidateFavorites = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.favorites.all }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all }),
+    ]);
+
   const addMutation = useMutation({
     mutationFn: (creatureId: string) => addFavorite(creatureId),
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.favorites.all }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all }),
-      ]);
-    },
+    onSuccess: invalidateFavorites,
   });
 
   const removeMutation = useMutation({
     mutationFn: (creatureId: string) => removeFavorite(creatureId),
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.favorites.all }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all }),
-      ]);
-    },
+    onSuccess: invalidateFavorites,
   });
 
   const favorites = useMemo(

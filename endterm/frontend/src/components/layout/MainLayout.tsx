@@ -32,25 +32,6 @@ export function MainLayout() {
   const { user, status } = useAppSelector((state) => state.auth);
   const guestFavoritesCount = useAppSelector((state) => state.guestFavorites.items.length);
 
-  const selectedKey = (() => {
-    if (location.pathname === '/') return '/';
-    if (location.pathname.startsWith('/creatures')) return '/creatures';
-    if (location.pathname.startsWith('/dashboard')) return '/dashboard';
-    if (location.pathname.startsWith('/habitats')) return '/habitats';
-    if (location.pathname.startsWith('/profile')) return '/profile';
-    if (location.pathname.startsWith('/about')) return '/about';
-    return '';
-  })();
-
-  const handleLogout = () => {
-    void dispatch(logoutUser());
-    queryClient.removeQueries({ queryKey: queryKeys.habitats.all });
-    queryClient.removeQueries({ queryKey: queryKeys.favorites.all });
-    queryClient.removeQueries({ queryKey: queryKeys.adoptions.all });
-    queryClient.removeQueries({ queryKey: queryKeys.dashboard.all });
-    navigate('/');
-  };
-
   const navItems = [
     { key: '/', icon: <HomeOutlined />, label: <Link to="/">Home</Link> },
     { key: '/creatures', icon: <CompassOutlined />, label: <Link to="/creatures">Creatures</Link> },
@@ -63,6 +44,24 @@ export function MainLayout() {
     { key: '/profile', icon: <UserOutlined />, label: <Link to="/profile">Profile</Link> },
     { key: '/about', icon: <InfoCircleOutlined />, label: <Link to="/about">About</Link> },
   ];
+
+  const selectedKey =
+    navItems.find((item) =>
+      item.key === '/' ? location.pathname === '/' : location.pathname.startsWith(item.key),
+    )?.key ?? '';
+
+  const handleLogout = () => {
+    void dispatch(logoutUser());
+    for (const queryKey of [
+      queryKeys.habitats.all,
+      queryKeys.favorites.all,
+      queryKeys.adoptions.all,
+      queryKeys.dashboard.all,
+    ]) {
+      queryClient.removeQueries({ queryKey });
+    }
+    navigate('/');
+  };
 
   return (
     <Layout className={styles.layout}>

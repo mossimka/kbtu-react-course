@@ -1,34 +1,21 @@
 import { LockOutlined, MailOutlined } from '@ant-design/icons';
 import { Alert, Button, Form, Input, Typography } from 'antd';
-import { useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import { useAuthPage } from '../../hooks/useAuthPage.ts';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus.ts';
-import { clearAuthError, loginUser } from '../../store/authSlice.ts';
-import { useAppDispatch, useAppSelector } from '../../store/hooks.ts';
+import { loginUser } from '../../store/authSlice.ts';
+import { useAppDispatch } from '../../store/hooks.ts';
 import type { LoginCredentials } from '../../types/auth.ts';
 import styles from './Login.module.css';
 
 export default function LoginPage() {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   const location = useLocation();
   const isOnline = useOnlineStatus();
 
-  const { status, error } = useAppSelector((state) => state.auth);
-  const fromPath = (location.state as { from?: { pathname?: string; search?: string } } | null)
-    ?.from?.pathname
-    ? `${(location.state as { from: { pathname: string; search?: string } }).from.pathname}${(location.state as { from: { pathname: string; search?: string } }).from.search ?? ''}`
-    : '/dashboard';
-
-  useEffect(() => {
-    dispatch(clearAuthError());
-  }, [dispatch]);
-
-  useEffect(() => {
-    if (status === 'authenticated') {
-      navigate(fromPath, { replace: true });
-    }
-  }, [status, navigate, fromPath]);
+  const from = (location.state as { from?: { pathname?: string; search?: string } } | null)?.from;
+  const fromPath = from?.pathname ? `${from.pathname}${from.search ?? ''}` : '/dashboard';
+  const { error, isSubmitting } = useAuthPage(fromPath);
 
   const handleFinish = async (values: LoginCredentials) => {
     await dispatch(loginUser(values));
@@ -91,7 +78,7 @@ export default function LoginPage() {
           htmlType="submit"
           block
           size="large"
-          loading={status === 'loading'}
+          loading={isSubmitting}
           disabled={!isOnline}
         >
           Log In

@@ -5,7 +5,7 @@ import type {
   CompatibilityReport,
 } from '../types/adoption.ts';
 import type { PaginatedResponse } from '../types/api.ts';
-import { apiRequest } from './apiClient.ts';
+import { apiDelete, apiRequest } from './apiClient.ts';
 
 /** Lists adoptions owned by the authenticated user. */
 export function fetchAdoptions(
@@ -40,8 +40,6 @@ export function adoptCreature(
 }
 
 /** Releases an adopted creature from its habitat. */
-export async function releaseAdoption(adoptionId: string): Promise<void> {
-  await apiRequest<{ message: string }>(`/api/adoptions/${adoptionId}`, {
-    method: 'DELETE',
-  });
+export function releaseAdoption(adoptionId: string): Promise<void> {
+  return apiDelete(`/api/adoptions/${adoptionId}`);
 }

@@ -3,12 +3,12 @@ import { Alert, Button, Card, Descriptions, Result, Space, Tag, Typography } fro
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { AdoptModal } from '../../components/common/AdoptModal.tsx';
-import { ErrorState } from '../../components/common/ErrorState.tsx';
 import { LoadingState } from '../../components/common/LoadingState.tsx';
-import { OfflineRedirect } from '../../components/common/OfflineRedirect.tsx';
+import { QueryErrorState } from '../../components/common/QueryErrorState.tsx';
 import { useCreature } from '../../hooks/useCreature.ts';
 import { useFavorites } from '../../hooks/useFavorites.ts';
 import { ApiClientError } from '../../services/apiClient.ts';
+import { withErrorState } from '../../utils/errors.ts';
 import styles from './CreatureDetails.module.css';
 
 export default function CreatureDetailsPage() {
@@ -41,13 +41,12 @@ export default function CreatureDetailsPage() {
     }
 
     return (
-      <>
-        <OfflineRedirect failed={!creatureQuery.data} />
-        <ErrorState
-          message={error instanceof Error ? error.message : 'Unable to load creature'}
-          onRetry={() => void creatureQuery.refetch()}
-        />
-      </>
+      <QueryErrorState
+        error={error}
+        fallback="Unable to load creature"
+        failed={!creatureQuery.data}
+        onRetry={() => void creatureQuery.refetch()}
+      />
     );
   }
 
@@ -58,14 +57,8 @@ export default function CreatureDetailsPage() {
 
   const favorited = isFavorite(creature.id);
 
-  const handleToggleFavorite = async () => {
-    setFavoriteError(null);
-    try {
-      await toggleFavorite(creature);
-    } catch (error) {
-      setFavoriteError(error instanceof Error ? error.message : 'Unable to update favorites');
-    }
-  };
+  const handleToggleFavorite = () =>
+    withErrorState(setFavoriteError, 'Unable to update favorites', () => toggleFavorite(creature));
 
   return (
     <div className={styles.page}>

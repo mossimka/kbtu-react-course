@@ -136,3 +136,14 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     }
   }
 }
+
+/** Performs a request whose body is wrapped as `{ data: T }` and unwraps the payload. */
+export async function apiData<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await apiRequest<{ data: T }>(path, options);
+  return response.data;
+}
+
+/** Deletes a resource; the server's confirmation body is not returned. */
+export async function apiDelete(path: string): Promise<void> {
+  await apiRequest<{ message: string }>(path, { method: 'DELETE' });
+}

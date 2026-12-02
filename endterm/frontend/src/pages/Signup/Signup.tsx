@@ -1,10 +1,10 @@
 import { LockOutlined, MailOutlined, UserOutlined } from '@ant-design/icons';
 import { Alert, Button, Form, Input, Typography } from 'antd';
-import { useEffect } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
+import { useAuthPage } from '../../hooks/useAuthPage.ts';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus.ts';
-import { clearAuthError, signupUser } from '../../store/authSlice.ts';
-import { useAppDispatch, useAppSelector } from '../../store/hooks.ts';
+import { signupUser } from '../../store/authSlice.ts';
+import { useAppDispatch } from '../../store/hooks.ts';
 import type { SignupCredentials } from '../../types/auth.ts';
 import styles from './Signup.module.css';
 
@@ -14,19 +14,8 @@ interface SignupFormValues extends SignupCredentials {
 
 export default function SignupPage() {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   const isOnline = useOnlineStatus();
-  const { status, error } = useAppSelector((state) => state.auth);
-
-  useEffect(() => {
-    dispatch(clearAuthError());
-  }, [dispatch]);
-
-  useEffect(() => {
-    if (status === 'authenticated') {
-      navigate('/dashboard', { replace: true });
-    }
-  }, [status, navigate]);
+  const { error, isSubmitting } = useAuthPage('/dashboard');
 
   const handleFinish = async (values: SignupFormValues) => {
     await dispatch(signupUser(values));
@@ -134,7 +123,7 @@ export default function SignupPage() {
           htmlType="submit"
           block
           size="large"
-          loading={status === 'loading'}
+          loading={isSubmitting}
           disabled={!isOnline}
         >
           Create Account

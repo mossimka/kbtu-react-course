@@ -19,6 +19,12 @@ export interface Creature {
   createdAt: string;
 }
 
+/** Subset of creature fields embedded in habitat and adoption responses. */
+export type CreatureSummary = Pick<
+  Creature,
+  'id' | 'name' | 'icon' | 'planet' | 'diet' | 'temperament' | 'size' | 'dangerLevel'
+>;
+
 export interface CreatureFacets {
   planets: string[];
   diets: Diet[];

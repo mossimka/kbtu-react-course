@@ -16,9 +16,8 @@ import { useEffect, useState } from 'react';
 import { AdoptModal } from '../../components/common/AdoptModal.tsx';
 import { CreatureCard } from '../../components/common/CreatureCard.tsx';
 import { EmptyState } from '../../components/common/EmptyState.tsx';
-import { ErrorState } from '../../components/common/ErrorState.tsx';
 import { LoadingState } from '../../components/common/LoadingState.tsx';
-import { OfflineRedirect } from '../../components/common/OfflineRedirect.tsx';
+import { QueryErrorState } from '../../components/common/QueryErrorState.tsx';
 import { useCreatureFilters } from '../../hooks/useCreatureFilters.ts';
 import { useCreatureFacets, useCreatures } from '../../hooks/useCreatures.ts';
 import { useDebounce } from '../../hooks/useDebounce.ts';
@@ -32,6 +31,7 @@ import type {
   SortOrder,
   Temperament,
 } from '../../types/creature.ts';
+import { withErrorState } from '../../utils/errors.ts';
 import styles from './Creatures.module.css';
 
 const SORT_OPTIONS: Array<{ label: string; value: CreatureSortBy }> = [
@@ -74,14 +74,8 @@ export default function CreaturesPage() {
     }
   }, [debouncedSearch, searchInput, filters.q, updateFilters]);
 
-  const handleToggleFavorite = async (creature: Creature) => {
-    setFavoriteError(null);
-    try {
-      await toggleFavorite(creature);
-    } catch (error) {
-      setFavoriteError(error instanceof Error ? error.message : 'Unable to update favorites');
-    }
-  };
+  const handleToggleFavorite = (creature: Creature) =>
+    withErrorState(setFavoriteError, 'Unable to update favorites', () => toggleFavorite(creature));
 
   const facets = facetsQuery.data;
   const creatures = creaturesQuery.data?.data ?? [];
@@ -246,17 +240,11 @@ export default function CreaturesPage() {
       {creaturesQuery.isLoading ? (
         <LoadingState message="Loading creatures..." />
       ) : creaturesQuery.isError && !creaturesQuery.data ? (
-        <>
-          <OfflineRedirect failed />
-          <ErrorState
-            message={
-              creaturesQuery.error instanceof Error
-                ? creaturesQuery.error.message
-                : 'Failed to load creatures'
-            }
-            onRetry={() => void creaturesQuery.refetch()}
-          />
-        </>
+        <QueryErrorState
+          error={creaturesQuery.error}
+          fallback="Failed to load creatures"
+          onRetry={() => void creaturesQuery.refetch()}
+        />
       ) : creatures.length === 0 ? (
         <EmptyState
           description="No creatures match your current filters."
