@@ -1,0 +1,29 @@
+# Render Blueprint for the StarPaws API (deploy branch: endterm-deploy).
+# The service is also creatable through the Render API; this file documents the
+# free-tier configuration and can be applied from the Render Dashboard.
+services:
+  - type: web
+    name: starpaws-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: endterm-deploy
+    rootDir: endterm/backend
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SAME_SITE
+        value: lax
+      # Set to the deployed Vercel origin, e.g. https://starpaws.vercel.app
+      - key: CORS_ORIGIN
+        sync: false

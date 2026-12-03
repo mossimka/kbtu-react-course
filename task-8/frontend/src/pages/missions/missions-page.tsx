@@ -91,8 +91,10 @@ export function MissionsPage() {
     >(null);
     const mutationError = useAppSelector(selectMissionMutation).error;
     const summary = useAppSelector(selectMissionSummary);
+
     const query: MissionQuery = { search, status, priority, sortBy, sortDirection, page, size: PAGE_SIZE };
     const { data, isPending, isError, error, refetch } = useMissions(query);
+
     const missions = data?.content ?? [];
     const totalPages = data?.totalPages ?? 0;
 

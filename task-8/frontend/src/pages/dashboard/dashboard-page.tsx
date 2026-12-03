@@ -33,7 +33,9 @@ export function DashboardPage() {
     const [status, setStatus] = useState<MissionStatus | 'all'>('all');
     const [priority, setPriority] = useState<MissionPriority | 'all'>('all');
     const [type, setType] = useState('all');
+
     const { isPending, isError, error, refetch } = useDashboardMissions();
+
     const types = useAppSelector(selectDashboardTypes);
     const filters = useMemo(() => ({ status, priority, type }), [status, priority, type]);
     const {
